@@ -1,0 +1,33 @@
+---
+import Base from "../layouts/Base.astro";
+import Hero3D from "../components/Hero3D.astro";
+import { SITE } from "../site.config.mjs";
+---
+<Base title="" description={SITE.tagline} path="/">
+  <Hero3D />
+
+  <section class="band">
+    <h2>Why source from {SITE.company}</h2>
+    <div class="grid3">
+      <div class="card"><h3>Factory-direct</h3><p>No middlemen. {SITE.trade[3].v} production capacity, consistent quality batch-to-batch.</p></div>
+      <div class="card"><h3>Export-ready docs</h3><p>COA, Phytosanitary, Certificate of Origin, and full {SITE.certs.length} certifications on every shipment.</p></div>
+      <div class="card"><h3>Flexible terms</h3><p>{SITE.trade[1].v}. {SITE.trade[2].v}. OEM private-label available.</p></div>
+    </div>
+  </section>
+
+  <section class="band alt">
+    <h2>Quick specifications</h2>
+    <table class="spec">
+      <tbody>
+        {SITE.specs.slice(0, 5).map((s) => <tr><th>{s.k}</th><td>{s.v}</td></tr>)}
+      </tbody>
+    </table>
+    <a href="/products" class="btn">Full spec sheet &rarr;</a>
+  </section>
+
+  <section class="band cta-band">
+    <h2>Ready to import?</h2>
+    <p>Serving buyers across {SITE.markets.join(" & ")}. Request a free sample and FOB/CIF quote today.</p>
+    <a href="/contact" class="btn">Get a Quote</a>
+  </section>
+</Base>

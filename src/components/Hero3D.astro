@@ -1,0 +1,112 @@
+---
+// 3D accent: glowing coconut-charcoal briquette with live embers + rising sparks.
+// Procedural — no model/texture files. Lazy-loaded after paint, behind static copy,
+// so it never hurts LCP/SEO. Skipped on mobile + reduced-motion.
+import { SITE } from "../site.config.mjs";
+---
+<section class="hero">
+  <div class="hero-copy">
+    <h1>{SITE.product}</h1>
+    <p>{SITE.tagline}</p>
+    <div class="hero-actions">
+      <a href="/contact" class="btn">Request Quote &amp; Sample</a>
+      <a href="/products" class="btn-ghost">View Specifications</a>
+    </div>
+    <ul class="hero-badges">
+      {SITE.certs.slice(0, 4).map((c) => <li>{c}</li>)}
+    </ul>
+  </div>
+  <div class="hero-canvas" aria-hidden="true">
+    <canvas id="ember"></canvas>
+  </div>
+</section>
+
+<script>
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const canvas = document.getElementById("ember");
+  if (canvas && !reduce && innerWidth > 720) {
+    import("https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js").then((THREE) => {
+      const wrap = canvas.parentElement;
+      const scene = new THREE.Scene();
+      const cam = new THREE.PerspectiveCamera(42, 1, 0.1, 100);
+      cam.position.set(2.6, 1.8, 3.0);
+      cam.lookAt(0, -0.1, 0);
+      const r = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+      const resize = () => {
+        const w = wrap.clientWidth, h = wrap.clientHeight;
+        r.setSize(w, h, false);
+        r.setPixelRatio(Math.min(devicePixelRatio, 2));
+        cam.aspect = w / h; cam.updateProjectionMatrix();
+      };
+
+      // --- Briquette: hexagonal column, rough charcoal surface ---
+      const geo = new THREE.CylinderGeometry(0.95, 0.95, 1.5, 6, 4);
+      // roughen vertices a touch for a cast-charcoal look
+      const pos = geo.attributes.position;
+      for (let i = 0; i < pos.count; i++) {
+        const n = (Math.sin(pos.getX(i) * 9) + Math.cos(pos.getZ(i) * 11)) * 0.012;
+        pos.setX(i, pos.getX(i) + n); pos.setZ(i, pos.getZ(i) + n);
+      }
+      geo.computeVertexNormals();
+
+      // Emissive crack map: glowing fissures baked procedurally to a canvas
+      const ec = document.createElement("canvas"); ec.width = ec.height = 256;
+      const g = ec.getContext("2d");
+      g.fillStyle = "#000"; g.fillRect(0, 0, 256, 256);
+      for (let i = 0; i < 26; i++) {
+        g.strokeStyle = `rgba(255,${90 + Math.random() * 90 | 0},20,${0.5 + Math.random() * 0.5})`;
+        g.lineWidth = 1 + Math.random() * 2;
+        g.beginPath();
+        let x = Math.random() * 256, y = Math.random() * 256;
+        g.moveTo(x, y);
+        for (let s = 0; s < 4; s++) { x += (Math.random() - 0.5) * 70; y += (Math.random() - 0.5) * 70; g.lineTo(x, y); }
+        g.stroke();
+      }
+      const emiss = new THREE.CanvasTexture(ec);
+      const mat = new THREE.MeshStandardMaterial({
+        color: 0x0e0b09, roughness: 0.92, metalness: 0.05,
+        emissive: 0xff4d12, emissiveMap: emiss, emissiveIntensity: 1.4,
+      });
+      const briq = new THREE.Mesh(geo, mat);
+      scene.add(briq);
+
+      // --- Lighting: warm ember core + cool rim for drama ---
+      const ember = new THREE.PointLight(0xff5b21, 7, 7); ember.position.set(0.8, 0.2, 0.8);
+      const rim = new THREE.DirectionalLight(0x88aaff, 0.8); rim.position.set(-3, 2, -2);
+      const key = new THREE.DirectionalLight(0xffffff, 0.7); key.position.set(3, 4, 2);
+      scene.add(ember, rim, key, new THREE.AmbientLight(0x331a10, 0.5));
+
+      // --- Rising spark particles (additive sprites) ---
+      const N = 60;
+      const sg = new THREE.BufferGeometry();
+      const sp = new Float32Array(N * 3), sv = new Float32Array(N);
+      for (let i = 0; i < N; i++) {
+        sp[i*3] = (Math.random()-0.5)*1.4; sp[i*3+1] = (Math.random()-0.5)*1.5; sp[i*3+2] = (Math.random()-0.5)*1.4;
+        sv[i] = 0.004 + Math.random()*0.01;
+      }
+      sg.setAttribute("position", new THREE.BufferAttribute(sp, 3));
+      const sparks = new THREE.Points(sg, new THREE.PointsMaterial({
+        color: 0xff7a2a, size: 0.06, transparent: true, opacity: 0.9,
+        blending: THREE.AdditiveBlending, depthWrite: false,
+      }));
+      scene.add(sparks);
+
+      resize(); addEventListener("resize", resize);
+      let t = 0;
+      (function loop() {
+        t += 0.005;
+        briq.rotation.y = t; briq.rotation.x = Math.sin(t) * 0.12;
+        mat.emissiveIntensity = 1.2 + Math.sin(t * 7) * 0.4;       // breathing glow
+        ember.intensity = 6 + Math.sin(t * 9) * 1.8;                // flicker
+        const a = sg.attributes.position.array;
+        for (let i = 0; i < N; i++) {
+          a[i*3+1] += sv[i];                                        // rise
+          if (a[i*3+1] > 1.6) { a[i*3+1] = -0.8; a[i*3] = (Math.random()-0.5)*1.4; a[i*3+2] = (Math.random()-0.5)*1.4; }
+        }
+        sg.attributes.position.needsUpdate = true;
+        r.render(scene, cam);
+        requestAnimationFrame(loop);
+      })();
+    }).catch(() => {}); // decorative; fail silent
+  }
+</script>

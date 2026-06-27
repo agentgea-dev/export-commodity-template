@@ -1,0 +1,32 @@
+---
+import Base from "../layouts/Base.astro";
+import { SITE } from "../site.config.mjs";
+---
+<Base title="Get a Quote" description={`Request a quote and free sample of ${SITE.product} from ${SITE.company}.`} path="/contact">
+  <section class="band">
+    <h1>Request a Quote</h1>
+    <p class="lead">Reply within 1 business day. Free sample available for serious buyers.</p>
+
+    <div class="contact-grid">
+      <!-- ponytail: Formspree endpoint placeholder. Replace FORM_ID per buyer,
+           or swap action to their own handler. No backend = template stays static. -->
+      <form class="inquiry" action="https://formspree.io/f/FORM_ID" method="POST">
+        <label>Company name<input name="company" required /></label>
+        <label>Email<input type="email" name="email" required /></label>
+        <label>Destination country<input name="country" required /></label>
+        <label>Estimated volume (MT / month)<input name="volume" /></label>
+        <label>Message<textarea name="message" rows="4"></textarea></label>
+        <button type="submit" class="btn">Send inquiry</button>
+      </form>
+
+      <aside class="contact-info">
+        <h3>Direct contact</h3>
+        <p><strong>Email:</strong> {SITE.email}</p>
+        <p><strong>WhatsApp:</strong> {SITE.whatsapp}</p>
+        <p><strong>HS Code:</strong> {SITE.hsCode}</p>
+        <p><strong>MOQ:</strong> {SITE.trade[0].v}</p>
+        <p><strong>Markets:</strong> {SITE.markets.join(", ")}</p>
+      </aside>
+    </div>
+  </section>
+</Base>

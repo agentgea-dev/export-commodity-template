@@ -1,0 +1,21 @@
+---
+import Base from "../layouts/Base.astro";
+import { SITE } from "../site.config.mjs";
+---
+<Base title="Certifications" description={`${SITE.company} export certifications and quality compliance.`} path="/certifications">
+  <section class="band">
+    <h1>Certifications &amp; Compliance</h1>
+    <p class="lead">Every shipment ships with full export documentation.</p>
+    <div class="grid3">
+      {SITE.certs.map((c) => <div class="card cert"><h3>{c}</h3></div>)}
+    </div>
+    <h2>Shipping documents provided</h2>
+    <ul class="docs">
+      <li>Certificate of Analysis (COA)</li>
+      <li>Certificate of Origin (Form A / E)</li>
+      <li>Phytosanitary Certificate</li>
+      <li>Commercial Invoice &amp; Packing List</li>
+      <li>Bill of Lading</li>
+    </ul>
+  </section>
+</Base>

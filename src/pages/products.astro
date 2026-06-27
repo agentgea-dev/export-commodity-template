@@ -1,0 +1,22 @@
+---
+import Base from "../layouts/Base.astro";
+import { SITE } from "../site.config.mjs";
+---
+<Base title="Specifications" description={`Technical specs, MOQ and trade terms for ${SITE.product} from ${SITE.origin}.`} path="/products">
+  <section class="band">
+    <h1>{SITE.product} — Specifications</h1>
+    <p class="lead">HS Code {SITE.hsCode} · Origin {SITE.origin}</p>
+
+    <h2>Technical parameters</h2>
+    <table class="spec">
+      <tbody>{SITE.specs.map((s) => <tr><th>{s.k}</th><td>{s.v}</td></tr>)}</tbody>
+    </table>
+
+    <h2>Trade terms</h2>
+    <table class="spec">
+      <tbody>{SITE.trade.map((s) => <tr><th>{s.k}</th><td>{s.v}</td></tr>)}</tbody>
+    </table>
+
+    <a href="/contact" class="btn">Request quote for this product</a>
+  </section>
+</Base>

@@ -1,0 +1,72 @@
+---
+import { SITE } from "../site.config.mjs";
+const { title, description, path = "" } = Astro.props;
+const canonical = SITE.url + path;
+const pageTitle = title ? `${title} | ${SITE.company}` : `${SITE.company} — ${SITE.product} Supplier`;
+const desc = description || SITE.tagline;
+
+// JSON-LD: Organization + Product. This is what gets export sites into rich results.
+const ld = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      name: SITE.company,
+      url: SITE.url,
+      email: SITE.email,
+      address: { "@type": "PostalAddress", addressCountry: SITE.origin },
+    },
+    {
+      "@type": "Product",
+      name: SITE.product,
+      description: SITE.tagline,
+      countryOfOrigin: SITE.origin,
+      additionalProperty: SITE.specs.map((s) => ({
+        "@type": "PropertyValue", name: s.k, value: s.v,
+      })),
+      offers: {
+        "@type": "Offer",
+        availability: "https://schema.org/InStock",
+        priceCurrency: "USD",
+        seller: { "@type": "Organization", name: SITE.company },
+      },
+    },
+  ],
+};
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={desc} />
+    <link rel="canonical" href={canonical} />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={desc} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={SITE.url + "/og.png"} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json" set:html={JSON.stringify(ld)} />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <header class="nav">
+      <a href="/" class="brand">{SITE.company}</a>
+      <nav>
+        <a href="/products">Products</a>
+        <a href="/certifications">Certifications</a>
+        <a href="/contact" class="cta">Get a Quote</a>
+      </nav>
+    </header>
+    <main><slot /></main>
+    <footer>
+      <div>
+        <strong>{SITE.company}</strong> · HS Code {SITE.hsCode} · Origin {SITE.origin}<br />
+        {SITE.email} · {SITE.whatsapp}
+      </div>
+      <small>© {new Date().getFullYear()} {SITE.company}. Exporting to {SITE.markets.join(", ")}.</small>
+    </footer>
+  </body>
+</html>
